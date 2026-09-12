@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronRight, Compass, MapPin, AlertCircle, RefreshCw } from 'lucide-react';
+import { ChevronRight, Compass, MapPin, AlertCircle, RefreshCw, CheckCircle2 } from 'lucide-react';
 
 const MECCA_LAT = 21.422487;
 const MECCA_LNG = 39.826206;
@@ -197,82 +197,125 @@ const QiblaPage: React.FC = () => {
           <div className="flex flex-col items-center w-full">
             
             {/* Status Message */}
-            <div className="mb-10 text-center h-8">
+            <div className="mb-12 flex justify-center items-center h-16 w-full max-w-sm">
               {qiblaBearing === null ? (
-                <p className="text-secondary-theme animate-pulse">در حال یافتن موقعیت مکانی...</p>
+                <div className="bg-surface-card px-6 py-3.5 rounded-2xl shadow-sm border border-theme/10 flex items-center gap-3 w-full justify-center">
+                  <RefreshCw className="w-5 h-5 text-secondary-theme animate-spin" />
+                  <p className="text-secondary-theme font-medium text-sm sm:text-base">در حال یافتن موقعیت مکانی...</p>
+                </div>
               ) : heading === null ? (
-                <p className="text-secondary-theme animate-pulse">در حال کالیبره کردن قطب‌نما...</p>
+                <div className="bg-surface-card px-6 py-3.5 rounded-2xl shadow-sm border border-theme/10 flex items-center gap-3 w-full justify-center">
+                  <Compass className="w-5 h-5 text-secondary-theme animate-pulse" />
+                  <p className="text-secondary-theme font-medium text-sm sm:text-base">در حال کالیبره کردن قطب‌نما...</p>
+                </div>
               ) : isFacingQibla ? (
-                <p className="text-emerald-600 dark:text-emerald-400 font-bold text-lg">شما رو به قبله هستید</p>
+                <div className="bg-emerald-500/10 dark:bg-emerald-900/30 px-6 py-3.5 rounded-2xl shadow-[0_0_20px_rgba(16,185,129,0.15)] border border-emerald-500/30 flex items-center gap-3 w-full justify-center animate-in zoom-in duration-300">
+                  <CheckCircle2 className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
+                  <p className="text-emerald-700 dark:text-emerald-300 font-bold text-base sm:text-lg">شما رو به قبله هستید</p>
+                </div>
               ) : (
-                <p className="text-secondary-theme font-medium text-lg">گوشی را بچرخانید</p>
+                <div className="bg-surface-card px-6 py-3.5 rounded-2xl shadow-sm border border-theme/10 flex items-center gap-3 w-full justify-center">
+                  <Compass className="w-5 h-5 text-secondary-theme" />
+                  <p className="text-secondary-theme font-medium text-base sm:text-lg">گوشی را بچرخانید</p>
+                </div>
               )}
             </div>
 
             {/* Compass Container */}
-            <div className="relative w-64 h-64 sm:w-80 sm:h-80 flex items-center justify-center">
+            <div className="relative w-72 h-72 sm:w-80 sm:h-80 flex items-center justify-center">
               
+              {/* Glow Behind Compass (Active state) */}
+              <div 
+                className={`absolute inset-0 rounded-full transition-opacity duration-700 pointer-events-none blur-2xl ${isFacingQibla ? 'bg-emerald-500/30 opacity-100' : 'opacity-0'}`} 
+              />
+
               {/* Outer Compass Dial */}
               <div 
-                className="absolute inset-0 rounded-full border-4 border-theme/10 bg-surface-card shadow-inner transition-transform duration-300 ease-out flex items-center justify-center"
+                className="absolute inset-0 rounded-full border border-theme/20 bg-gradient-to-tr from-surface-card to-surface-base shadow-[inset_0_4px_24px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_4px_24px_rgba(255,255,255,0.02)] transition-transform duration-300 ease-out flex items-center justify-center"
                 style={{ transform: `rotate(${compassRotation}deg)` }}
               >
-                {/* North Indicator */}
-                <div className="absolute top-2 text-red-500 font-bold text-lg font-mono">N</div>
-                <div className="absolute bottom-2 text-secondary-theme font-bold text-lg font-mono">S</div>
-                <div className="absolute right-2 text-secondary-theme font-bold text-lg font-mono">E</div>
-                <div className="absolute left-2 text-secondary-theme font-bold text-lg font-mono">W</div>
-                
-                {/* Degree markings (optional subtle lines) */}
-                {[...Array(12)].map((_, i) => (
+                {/* Detailed markings */}
+                {[...Array(72)].map((_, i) => (
                   <div 
                     key={i} 
-                    className="absolute w-0.5 h-full py-1"
-                    style={{ transform: `rotate(${i * 30}deg)` }}
+                    className="absolute w-0.5 h-full py-2 flex flex-col justify-between items-center"
+                    style={{ transform: `rotate(${i * 5}deg)` }}
                   >
-                    <div className={`w-full h-2 rounded-full ${i === 0 ? 'bg-red-500' : 'bg-theme/20'}`} />
+                    <div className={`w-full rounded-full ${i % 18 === 0 ? 'h-4 bg-primary-theme' : i % 9 === 0 ? 'h-3 bg-secondary-theme/60' : 'h-1.5 bg-theme/15'}`} />
                   </div>
                 ))}
+                
+                {/* Cardinal Directions */}
+                <div className="absolute top-7 flex flex-col items-center">
+                  <span className="text-red-500 font-bold text-xl leading-none font-mono">N</span>
+                  <span className="text-[10px] text-red-500/80 font-bold mt-0.5">شمال</span>
+                </div>
+                <div className="absolute bottom-7 flex flex-col items-center">
+                  <span className="text-primary-theme font-bold text-xl leading-none font-mono rotate-180">S</span>
+                  <span className="text-[10px] text-secondary-theme font-bold rotate-180 mt-0.5">جنوب</span>
+                </div>
+                <div className="absolute right-7 flex flex-col items-center -rotate-90">
+                  <span className="text-primary-theme font-bold text-xl leading-none font-mono">E</span>
+                  <span className="text-[10px] text-secondary-theme font-bold mt-0.5">شرق</span>
+                </div>
+                <div className="absolute left-7 flex flex-col items-center rotate-90">
+                  <span className="text-primary-theme font-bold text-xl leading-none font-mono">W</span>
+                  <span className="text-[10px] text-secondary-theme font-bold mt-0.5">غرب</span>
+                </div>
               </div>
 
-              {/* Kaaba Direction Pointer */}
+              {/* Kaaba Direction Pointer Container */}
               {qiblaBearing !== null && (
                 <div 
-                  className="absolute inset-4 transition-transform duration-300 ease-out z-10 flex flex-col items-center"
+                  className="absolute inset-1 transition-transform duration-300 ease-out z-10 rounded-full"
                   style={{ transform: `rotate(${pointerRotation}deg)` }}
                 >
-                  {/* The Arrow */}
-                  <div className={`w-0 h-0 border-l-[15px] border-r-[15px] border-b-[30px] border-l-transparent border-r-transparent transition-colors duration-300 ${isFacingQibla ? 'border-b-emerald-500' : 'border-b-amber-500'}`} />
-                  {/* The line */}
-                  <div className={`w-1.5 h-3/4 rounded-full -mt-1 transition-colors duration-300 ${isFacingQibla ? 'bg-emerald-500' : 'bg-amber-500'}`} />
-                  
-                  {/* Small Kaaba Icon at the top of the pointer */}
-                  <div className="absolute top-10 flex items-center justify-center w-12 h-12 bg-black rounded-sm border-2 border-yellow-500 shadow-lg">
-                     <div className="w-full h-2 bg-yellow-500 absolute top-2" />
+                  <div className="absolute top-0 left-1/2 -translate-x-1/2 flex flex-col items-center pointer-events-none">
+                    
+                    {/* Glowing effect strictly around Kaaba */}
+                    <div className={`absolute -inset-4 rounded-full transition-opacity duration-700 blur-md ${isFacingQibla ? 'bg-emerald-500/40 opacity-100' : 'opacity-0'}`} />
+
+                    {/* Kaaba SVG Icon */}
+                    <div className={`relative flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-xl shadow-lg transition-all duration-500 z-10 ${isFacingQibla ? 'scale-110 shadow-emerald-500/40 ring-2 ring-emerald-400' : 'scale-100 shadow-black/10 border border-theme/10 bg-surface-card'}`}>
+                      <svg width="32" height="36" viewBox="0 0 28 32" fill="none" xmlns="http://www.w3.org/2000/svg" className="drop-shadow-sm">
+                        {/* Base Kaaba Cube */}
+                        <path d="M4 8H24V28H4V8Z" fill={isFacingQibla ? '#10B981' : '#1A1A1A'} className="transition-colors duration-500" />
+                        {/* Gold Band */}
+                        <path d="M4 14H24V16H4V14Z" fill="#F59E0B" />
+                        <path d="M4 17H24V18H4V17Z" fill="#F59E0B" />
+                        {/* Door */}
+                        <path d="M15 20H19V28H15V20Z" fill="#D97706" />
+                      </svg>
+                    </div>
+
+                    {/* Dynamic Pointer Line */}
+                    <div className={`w-1 h-24 sm:h-28 mt-2 rounded-full transition-colors duration-500 ${isFacingQibla ? 'bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.8)]' : 'bg-theme/20'}`} />
                   </div>
                 </div>
               )}
               
-              {/* Center Dot */}
-              <div className="absolute w-4 h-4 rounded-full bg-primary-theme z-20 shadow-md" />
+              {/* Center Pivot */}
+              <div className="absolute w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-surface-card border-[3px] border-theme z-20 shadow-md flex items-center justify-center">
+                <div className={`w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full transition-colors duration-500 ${isFacingQibla ? 'bg-emerald-500' : 'bg-red-500'}`} />
+              </div>
 
             </div>
 
             {/* Debug info (optional, can be hidden) */}
-            <div className="mt-12 flex items-center justify-center gap-8 text-sm font-mono text-secondary-theme/70 bg-surface-card px-4 py-2 rounded-2xl border border-theme/10">
+            <div className="mt-14 flex items-center justify-center gap-12 text-sm font-mono text-secondary-theme/70 bg-surface-card px-6 py-3 rounded-2xl border border-theme/10 shadow-sm">
               <div className="text-center">
-                <div className="text-xs">قبله</div>
-                <div>{qiblaBearing !== null ? `${Math.round(qiblaBearing)}°` : '---'}</div>
+                <div className="text-[11px] uppercase tracking-wider mb-0.5">قبله</div>
+                <div className="font-bold text-primary-theme">{qiblaBearing !== null ? `${Math.round(qiblaBearing)}°` : '---'}</div>
               </div>
               <div className="text-center">
-                <div className="text-xs">گوشی</div>
-                <div>{heading !== null ? `${Math.round(heading)}°` : '---'}</div>
+                <div className="text-[11px] uppercase tracking-wider mb-0.5">گوشی</div>
+                <div className="font-bold text-primary-theme">{heading !== null ? `${Math.round(heading)}°` : '---'}</div>
               </div>
             </div>
 
-            <div className="mt-8 text-center px-4">
-              <p className="text-xs text-secondary-theme opacity-80">
-                توجه: برای دقت بیشتر، گوشی خود را از وسایل مغناطیسی دور نگه دارید و آن را روی یک سطح صاف قرار دهید.
+            <div className="mt-8 text-center px-6">
+              <p className="text-[11px] sm:text-xs text-secondary-theme/80 leading-relaxed max-w-sm mx-auto">
+                برای دقت بیشتر، گوشی خود را به صورت افقی (موازی با زمین) نگه دارید و از وسایل مغناطیسی دور باشید.
               </p>
             </div>
 
