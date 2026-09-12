@@ -4,11 +4,14 @@
   "description": "همراه و دستیار آفلاین عبادات، نمازهای قضا و روزه",
   "start_url": "./",
   "scope": "./",
+  "id": "/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#090d16",
   "theme_color": "#090d16",
   "dir": "rtl",
   "lang": "fa",
+  "categories": ["lifestyle", "productivity", "utilities"],
   "icons": [
     {
       "src": "pwa-192.png",
