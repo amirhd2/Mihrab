@@ -20,12 +20,14 @@ import {
   Layers,
   Flame,
   CheckCircle2,
+  Compass,
+  MapPin,
 } from 'lucide-react';
 
-import iconDuas from '../assets/images/icon_duas_1787638395526.png';
-import iconEducation from '../assets/images/icon_education_1787638410002.png';
-import iconPrayers from '../assets/images/icon_prayers_1787638430806.png';
-import iconFasting from '../assets/images/icon_fasting_1787638446589.png';
+import iconDuas from '../assets/images/icon_duas_1787638395526.webp';
+import iconEducation from '../assets/images/icon_education_1787638410002.webp';
+import iconPrayers from '../assets/images/icon_prayers_1787638430806.webp';
+import iconFasting from '../assets/images/icon_fasting_1787638446589.webp';
 
 // Decorative Mosque SVG for subtle watermark
 const MosqueIcon: React.FC<{ className?: string }> = ({ className = 'w-6 h-6' }) => (
@@ -543,6 +545,53 @@ export const DashboardPage: React.FC = () => {
             <div className="flex items-center gap-1.5">
               <span className="px-2 py-0.5 rounded-md bg-cyan-500/10 text-cyan-800 dark:text-cyan-300 text-[11px] font-bold">
                 راهنمای مصور
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* CARD 5: QIBLA FINDER (Rose / Pink) */}
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => navigate('/qibla')}
+          onKeyDown={(e) => handleKeyDown(e, '/qibla')}
+          aria-label="قبله‌نما"
+          className="group relative rounded-2xl sm:rounded-3xl p-4 sm:p-5 md:p-6 bg-gradient-to-br from-rose-900/10 via-surface-card to-surface-card border border-rose-600/20 hover:border-rose-600/40 dark:border-rose-500/20 dark:hover:border-rose-500/40 shadow-xs hover:shadow-md active:scale-[0.99] transition-all duration-200 cursor-pointer flex flex-col justify-between min-h-[135px] sm:min-h-[160px]"
+        >
+          <div className="flex items-center justify-between gap-3.5 sm:gap-4">
+            {/* Icon: Using Compass Lucide Icon */}
+            <div className="w-20 h-20 sm:w-22 sm:h-22 md:w-24 md:h-24 rounded-2xl overflow-hidden shadow-sm group-hover:shadow-md group-hover:scale-[1.03] transition-all duration-300 border-2 border-rose-500/40 dark:border-rose-400/35 bg-rose-50 dark:bg-rose-900/20 flex items-center justify-center shrink-0">
+              <Compass className="w-10 h-10 sm:w-12 sm:h-12 text-rose-500 dark:text-rose-400 group-hover:rotate-45 transition-transform duration-500" strokeWidth={1.5} />
+            </div>
+
+            {/* Title & Stat */}
+            <div className="flex-1 text-right min-w-0">
+              <h2 className="text-base sm:text-lg md:text-xl font-bold text-rose-800 dark:text-rose-300 truncate">
+                قبله‌نما
+              </h2>
+              <div className="flex items-baseline gap-1.5 mt-1">
+                <span className="text-sm sm:text-base text-secondary-theme font-medium truncate">
+                  مکان‌یابی هوشمند قبله
+                </span>
+              </div>
+            </div>
+
+            {/* Navigation Arrow */}
+            <div className="shrink-0 p-1.5 text-secondary-theme/50 group-hover:text-rose-600 dark:group-hover:text-rose-400 group-hover:-translate-x-1 transition-all">
+              <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
+            </div>
+          </div>
+
+          {/* Progressive Details */}
+          <div className="mt-3 pt-2.5 border-t border-rose-500/15 flex items-center justify-between text-xs text-secondary-theme">
+            <span className="font-medium text-rose-700 dark:text-rose-400">
+              با استفاده از قطب‌نمای زنده دستگاه
+            </span>
+            <div className="flex items-center gap-1.5">
+              <span className="px-2 py-0.5 rounded-md bg-rose-500/10 text-rose-800 dark:text-rose-300 text-[11px] font-bold flex items-center gap-1">
+                <MapPin className="w-3.5 h-3.5" />
+                <span>دسترسی به GPS</span>
               </span>
             </div>
           </div>

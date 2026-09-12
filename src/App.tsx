@@ -11,6 +11,7 @@ import { FastingPage } from './pages/FastingPage';
 import { DuasPage } from './pages/DuasPage';
 import { EducationPage } from './pages/EducationPage';
 import { SettingsPage } from './pages/SettingsPage';
+import QiblaPage from './pages/QiblaPage';
 import { PageTransition } from './components/PageTransition';
 import { PendingChangesProvider } from './context/PendingChangesContext';
 import { PendingChangesModal } from './components/pendingChanges/PendingChangesModal';
@@ -27,6 +28,7 @@ function AppRoutes({ showToast }: { showToast: any }) {
         <Route path="/fitr" element={<Navigate to="/fasting" replace />} />
         <Route path="/duas" element={<DuasPage onShowToast={showToast} />} />
         <Route path="/education" element={<EducationPage onShowToast={showToast} />} />
+        <Route path="/qibla" element={<QiblaPage />} />
         <Route
           path="/settings"
           element={<SettingsPage onShowToast={showToast} />}
