@@ -229,11 +229,30 @@ const QiblaPage: React.FC = () => {
                 className={`absolute inset-0 rounded-full transition-opacity duration-700 pointer-events-none blur-2xl ${isFacingQibla ? 'bg-emerald-500/30 opacity-100' : 'opacity-0'}`} 
               />
 
+              {/* Fixed Phone Heading Indicator (Top) */}
+              <div className="absolute -top-1 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 flex flex-col items-center pointer-events-none drop-shadow-md">
+                <svg width="24" height="20" viewBox="0 0 24 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12 2L22 18H2L12 2Z" className="fill-emerald-500 dark:fill-emerald-400" />
+                </svg>
+              </div>
+
               {/* Outer Compass Dial */}
               <div 
                 className="absolute inset-0 rounded-full border border-theme/20 bg-gradient-to-tr from-surface-card to-surface-base shadow-[inset_0_4px_24px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_4px_24px_rgba(255,255,255,0.02)] transition-transform duration-300 ease-out flex items-center justify-center"
                 style={{ transform: `rotate(${compassRotation}deg)` }}
               >
+                {/* Beautiful Classic Magnetic Needle */}
+                <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-0">
+                  <svg width="40" height="220" viewBox="0 0 40 220" fill="none" xmlns="http://www.w3.org/2000/svg" className="drop-shadow-lg scale-90 sm:scale-100 transition-transform duration-500">
+                    {/* North Side */}
+                    <path d="M20 20 L30 110 L20 110 Z" fill="#EF4444" />
+                    <path d="M20 20 L10 110 L20 110 Z" fill="#B91C1C" />
+                    {/* South Side */}
+                    <path d="M20 200 L30 110 L20 110 Z" fill="#F8FAFC" />
+                    <path d="M20 200 L10 110 L20 110 Z" fill="#94A3B8" />
+                  </svg>
+                </div>
+
                 {/* Detailed markings */}
                 {[...Array(72)].map((_, i) => (
                   <div 
