@@ -50,10 +50,11 @@ const QiblaPage: React.FC = () => {
         setError(null);
       },
       (err) => {
-        if (err.code === 1) setError('دسترسی به موقعیت مکانی داده نشد. لطفا دسترسی را فعال کنید.');
-        else setError('خطا در دریافت موقعیت مکانی.');
+        if (err.code === 1) setError('دسترسی به موقعیت مکانی (GPS) مسدود است. لطفاً از تنظیمات مرورگر دسترسی به Location را فعال کنید.');
+        else if (err.code === 2) setError('سیگنال GPS یافت نشد. لطفاً مطمئن شوید GPS گوشی روشن است.');
+        else setError('خطا در دریافت موقعیت مکانی. لطفا دوباره تلاش کنید.');
       },
-      { enableHighAccuracy: true }
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
     );
   }, []);
 
@@ -106,14 +107,12 @@ const QiblaPage: React.FC = () => {
         setPermissionGranted(false);
       }
     } else {
-      // Non-iOS devices
+      // Non-iOS devices (Android)
       setPermissionGranted(true);
-      // Try absolute orientation first (better for Android)
-      if ('ondeviceorientationabsolute' in window) {
-        window.addEventListener('deviceorientationabsolute', handleAbsoluteOrientation, true);
-      } else {
-        window.addEventListener('deviceorientation', handleOrientation, true);
-      }
+      
+      // Bind to BOTH events to ensure we catch the compass data on all Android versions
+      window.addEventListener('deviceorientationabsolute', handleAbsoluteOrientation, true);
+      window.addEventListener('deviceorientation', handleOrientation, true);
     }
   }, [fetchLocation, handleOrientation, handleAbsoluteOrientation]);
 
