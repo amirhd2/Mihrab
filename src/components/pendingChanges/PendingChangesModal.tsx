@@ -158,16 +158,11 @@ export const PendingChangesModal: React.FC<PendingChangesModalProps> = ({ onShow
       }
 
       const backupData = await BackupService.exportData();
-      const jsonStr = JSON.stringify(backupData, null, 2);
-      const blob = new Blob([jsonStr], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `mihrab-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
+      const result = await BackupService.downloadOrShareBackup(backupData);
+
+      if (result === 'cancelled') {
+        return;
+      }
 
       if (onShowToast) {
         onShowToast('پشتیبان‌گیری با موفقیت انجام شد', 'success', 4000);

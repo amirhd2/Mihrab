@@ -62,6 +62,84 @@ export class BackupService {
   }
 
   /**
+   * Detects if the current device is running iOS / iPadOS
+   */
+  static isIOS(): boolean {
+    if (typeof window === 'undefined' || typeof navigator === 'undefined') return false;
+    const ua = navigator.userAgent || '';
+    const isAppleMobile = /iPad|iPhone|iPod/.test(ua);
+    const isAppleTablet = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+    return isAppleMobile || isAppleTablet;
+  }
+
+  /**
+   * Downloads or shares the backup file.
+   * On iOS, it directly invokes the native Share Sheet so the user can
+   * save to Files, AirDrop, message, etc.
+   * On other platforms, it triggers a direct browser file download.
+   */
+  static async downloadOrShareBackup(
+    backupData: MihrabBackupData
+  ): Promise<'shared' | 'downloaded' | 'cancelled'> {
+    const fileName = `mihrab-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    const jsonStr = JSON.stringify(backupData, null, 2);
+    const blob = new Blob([jsonStr], { type: 'application/json' });
+
+    // On iOS, directly attempt opening the native Share Sheet
+    if (this.isIOS() && typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        let file = new File([blob], fileName, { type: 'application/json' });
+        let canShare = true;
+
+        if (typeof navigator.canShare === 'function') {
+          try {
+            canShare = navigator.canShare({ files: [file] });
+          } catch (_) {
+            canShare = false;
+          }
+
+          // If application/json is rejected by canShare on older iOS versions, fallback to text/plain
+          if (!canShare) {
+            try {
+              const fallbackFile = new File([blob], fileName, { type: 'text/plain' });
+              if (navigator.canShare({ files: [fallbackFile] })) {
+                file = fallbackFile;
+                canShare = true;
+              }
+            } catch (_) {}
+          }
+        }
+
+        if (canShare) {
+          await navigator.share({
+            files: [file],
+            title: 'پشتیبان محراب',
+            text: 'فایل پشتیبان اطلاعات برنامه محراب',
+          });
+          return 'shared';
+        }
+      } catch (shareErr: any) {
+        // If user cancelled or dismissed the iOS share sheet, don't show an error toast
+        if (shareErr?.name === 'AbortError') {
+          return 'cancelled';
+        }
+        console.warn('iOS Web Share failed, falling back to standard download:', shareErr);
+      }
+    }
+
+    // Standard fallback or non-iOS: direct download link
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    return 'downloaded';
+  }
+
+  /**
    * Validates a JSON backup file object before restoring
    */
   static validateBackup(jsonObj: any): BackupValidationResult {
