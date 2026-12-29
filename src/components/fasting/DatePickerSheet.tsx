@@ -4,6 +4,7 @@ import { RotateCcw } from 'lucide-react';
 import { WheelPicker } from './WheelPicker';
 import { getJalaliDaysInMonth, gregorianToJalali, jalaliToGregorian } from '../../utils/jalali';
 import { toPersianDigits } from '../../utils/persianUtils';
+import { Portal } from '../Portal';
 
 interface DatePickerSheetProps {
   isOpen: boolean;
@@ -69,9 +70,10 @@ export const DatePickerSheet: React.FC<DatePickerSheetProps> = ({
   };
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center">
+    <Portal>
+      <AnimatePresence>
+        {isOpen && (
+          <div dir="rtl" data-no-pull-refresh="true" className="fixed inset-0 z-50 flex items-end justify-center font-persian">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -142,6 +144,7 @@ export const DatePickerSheet: React.FC<DatePickerSheetProps> = ({
           </motion.div>
         </div>
       )}
-    </AnimatePresence>
+      </AnimatePresence>
+    </Portal>
   );
 };

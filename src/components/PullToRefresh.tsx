@@ -23,90 +23,162 @@ export const PullToRefresh: React.FC<PullToRefreshProps> = ({
   const startYRef = useRef(0);
   const startXRef = useRef(0);
   const currentYRef = useRef(0);
+  const pullDistanceRef = useRef(0);
+  const isPullingRef = useRef(false);
+  const isRefreshingRef = useRef(false);
+  const disabledRef = useRef(disabled);
+  const onRefreshRef = useRef(onRefresh);
   const isDraggingRef = useRef(false);
   const isHorizontalScrollRef = useRef(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const handleTouchStart = (e: TouchEvent) => {
-    if (disabled || isRefreshing) return;
-
-    // Only activate if we are at the top of the page
-    const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
-    if (scrollTop > 5) return;
-
-    const touch = e.touches[0];
-    startYRef.current = touch.clientY;
-    startXRef.current = touch.clientX;
-    currentYRef.current = touch.clientY;
-    isDraggingRef.current = true;
-    isHorizontalScrollRef.current = false;
-  };
-
-  const handleTouchMove = (e: TouchEvent) => {
-    if (!isDraggingRef.current || isRefreshing || disabled) return;
-
-    const touch = e.touches[0];
-    const diffY = touch.clientY - startYRef.current;
-    const diffX = touch.clientX - startXRef.current;
-
-    // Check for horizontal dominance (avoid conflict with card swipes)
-    if (!isPulling && Math.abs(diffX) > Math.abs(diffY)) {
-      isHorizontalScrollRef.current = true;
-      isDraggingRef.current = false;
-      return;
-    }
-
-    if (isHorizontalScrollRef.current) return;
-
-    const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
-    if (scrollTop > 5 && diffY > 0) {
-      isDraggingRef.current = false;
-      return;
-    }
-
-    if (diffY > 0) {
-      // Damped pull distance formula like Google Keep / Android
-      const damped = Math.min(MAX_PULL, diffY * 0.45);
-      setPullDistance(damped);
-      setIsPulling(true);
-
-      if (e.cancelable && damped > 10) {
-        e.preventDefault();
-      }
-    } else {
-      setPullDistance(0);
-      setIsPulling(false);
-    }
-  };
-
-  const handleTouchEnd = async () => {
-    if (!isDraggingRef.current && !isPulling) return;
-    isDraggingRef.current = false;
-    setIsPulling(false);
-
-    if (pullDistance >= THRESHOLD && !isRefreshing) {
-      setIsRefreshing(true);
-      setPullDistance(60); // Keep open at resting height while refreshing
-
-      try {
-        await onRefresh();
-      } catch (err) {
-        console.error('Pull to refresh failed:', err);
-      } finally {
-        // Smooth closing animation
-        setTimeout(() => {
-          setIsRefreshing(false);
-          setPullDistance(0);
-        }, 350);
-      }
-    } else {
-      setPullDistance(0);
-    }
-  };
+  useEffect(() => {
+    disabledRef.current = disabled;
+  }, [disabled]);
 
   useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
+    onRefreshRef.current = onRefresh;
+  }, [onRefresh]);
+
+  useEffect(() => {
+    const isScrollLocked = () =>
+      document.body.style.overflow === 'hidden' ||
+      document.documentElement.style.overflow === 'hidden';
+
+    const shouldIgnoreTarget = (target: EventTarget | null) => {
+      if (!(target instanceof HTMLElement)) return false;
+
+      // Ignore touches outside the PullToRefresh container (e.g., Portal sheets/modals)
+      if (containerRef.current && !containerRef.current.contains(target)) {
+        return true;
+      }
+
+      // Ignore touches when a modal/sheet has locked body scrolling
+      if (isScrollLocked()) {
+        return true;
+      }
+
+      // Ignore touches inside opted-out elements, dialogs, or nested scrollable containers
+      let el: HTMLElement | null = target;
+      while (el && el !== containerRef.current && el !== document.body) {
+        if (el.hasAttribute('data-no-pull-refresh') || el.getAttribute('role') === 'dialog') {
+          return true;
+        }
+        const style = window.getComputedStyle(el);
+        const overflowY = style.overflowY;
+        if (
+          (overflowY === 'auto' || overflowY === 'scroll') &&
+          el.scrollHeight > el.clientHeight + 1
+        ) {
+          return true;
+        }
+        el = el.parentElement;
+      }
+
+      return false;
+    };
+
+    const handleTouchStart = (e: TouchEvent) => {
+      if (disabledRef.current || isRefreshingRef.current) return;
+
+      if (shouldIgnoreTarget(e.target)) {
+        isDraggingRef.current = false;
+        return;
+      }
+
+      // Only activate if we are at the top of the page
+      const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+      if (scrollTop > 5) return;
+
+      const touch = e.touches[0];
+      startYRef.current = touch.clientY;
+      startXRef.current = touch.clientX;
+      currentYRef.current = touch.clientY;
+      isDraggingRef.current = true;
+      isHorizontalScrollRef.current = false;
+    };
+
+    const handleTouchMove = (e: TouchEvent) => {
+      if (!isDraggingRef.current || isRefreshingRef.current || disabledRef.current) return;
+
+      if (isScrollLocked()) {
+        isDraggingRef.current = false;
+        isPullingRef.current = false;
+        pullDistanceRef.current = 0;
+        setPullDistance(0);
+        setIsPulling(false);
+        return;
+      }
+
+      const touch = e.touches[0];
+      const diffY = touch.clientY - startYRef.current;
+      const diffX = touch.clientX - startXRef.current;
+
+      // Check for horizontal dominance (avoid conflict with card swipes)
+      if (!isPullingRef.current && Math.abs(diffX) > Math.abs(diffY)) {
+        isHorizontalScrollRef.current = true;
+        isDraggingRef.current = false;
+        return;
+      }
+
+      if (isHorizontalScrollRef.current) return;
+
+      const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+      if (scrollTop > 5 && diffY > 0) {
+        isDraggingRef.current = false;
+        return;
+      }
+
+      if (diffY > 0) {
+        // Damped pull distance formula like Google Keep / Android
+        const damped = Math.min(MAX_PULL, diffY * 0.45);
+        pullDistanceRef.current = damped;
+        isPullingRef.current = true;
+        setPullDistance(damped);
+        setIsPulling(true);
+
+        if (e.cancelable && damped > 10) {
+          e.preventDefault();
+        }
+      } else {
+        pullDistanceRef.current = 0;
+        isPullingRef.current = false;
+        setPullDistance(0);
+        setIsPulling(false);
+      }
+    };
+
+    const handleTouchEnd = async () => {
+      if (!isDraggingRef.current && !isPullingRef.current) return;
+      isDraggingRef.current = false;
+      isPullingRef.current = false;
+      setIsPulling(false);
+
+      const finalPull = pullDistanceRef.current;
+      if (finalPull >= THRESHOLD && !isRefreshingRef.current) {
+        isRefreshingRef.current = true;
+        setIsRefreshing(true);
+        pullDistanceRef.current = 60;
+        setPullDistance(60); // Keep open at resting height while refreshing
+
+        try {
+          await onRefreshRef.current();
+        } catch (err) {
+          console.error('Pull to refresh failed:', err);
+        } finally {
+          // Smooth closing animation
+          setTimeout(() => {
+            isRefreshingRef.current = false;
+            pullDistanceRef.current = 0;
+            setIsRefreshing(false);
+            setPullDistance(0);
+          }, 350);
+        }
+      } else {
+        pullDistanceRef.current = 0;
+        setPullDistance(0);
+      }
+    };
 
     const options = { passive: false };
     window.addEventListener('touchstart', handleTouchStart, { passive: true });
@@ -120,7 +192,7 @@ export const PullToRefresh: React.FC<PullToRefreshProps> = ({
       window.removeEventListener('touchend', handleTouchEnd);
       window.removeEventListener('touchcancel', handleTouchEnd);
     };
-  }, [disabled, isRefreshing, pullDistance]);
+  }, []);
 
   const progress = Math.min(1, pullDistance / THRESHOLD);
   const rotation = progress * 360;

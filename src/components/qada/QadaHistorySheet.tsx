@@ -5,6 +5,7 @@ import { QadaHistoryRecord, PrayerType } from '../../types/db';
 import { PrayerIconContainer } from './PrayerIcons';
 import { formatPersianNumber } from '../../utils/persianUtils';
 import { SwipeToDeleteItem } from '../SwipeToDeleteItem';
+import { Portal } from '../Portal';
 
 interface QadaHistorySheetProps {
   isOpen: boolean;
@@ -66,10 +67,14 @@ export const QadaHistorySheet: React.FC<QadaHistorySheetProps> = ({
   };
 
   return (
-    <>
+    <Portal>
       <AnimatePresence>
         {isOpen && (
-          <div className="fixed inset-0 z-40 flex items-end justify-center">
+          <div
+            dir="rtl"
+            data-no-pull-refresh="true"
+            className="fixed inset-0 z-50 flex items-end justify-center font-persian"
+          >
             {/* Backdrop */}
             <motion.div
               initial={{ opacity: 0 }}
@@ -130,7 +135,7 @@ export const QadaHistorySheet: React.FC<QadaHistorySheetProps> = ({
               </div>
 
               {/* List Content */}
-              <div className="overflow-y-auto flex-1 space-y-2 pr-1 pl-1">
+              <div className="overflow-y-auto flex-1 space-y-2 pr-1 pl-1 overscroll-contain">
                 {historyRecords.length === 0 ? (
                   <div className="py-12 text-center text-secondary-theme">
                     <Clock className="w-10 h-10 mx-auto mb-3 opacity-30 text-neutral-400" />
@@ -196,7 +201,11 @@ export const QadaHistorySheet: React.FC<QadaHistorySheetProps> = ({
       {/* Confirmation Modal */}
       <AnimatePresence>
         {isConfirmOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            dir="rtl"
+            data-no-pull-refresh="true"
+            className="fixed inset-0 z-[60] flex items-center justify-center p-4 font-persian"
+          >
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -247,6 +256,6 @@ export const QadaHistorySheet: React.FC<QadaHistorySheetProps> = ({
           </div>
         )}
       </AnimatePresence>
-    </>
+    </Portal>
   );
 };

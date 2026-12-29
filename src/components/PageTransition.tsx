@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useRef, useState, useCallback } from 'react';
+import React, { createContext, useContext, useRef, useCallback, useLayoutEffect } from 'react';
 import { useNavigate, Location } from 'react-router-dom';
 import { motion, AnimatePresence, type Variants } from 'motion/react';
 
@@ -75,33 +75,30 @@ export const PageTransition: React.FC<{
   location: Location;
 }> = ({ children, location }) => {
   const routerNavigate = useNavigate();
-  const [directionState, setDirectionState] = useState<Direction>('forward');
+  const directionRef = useRef<Direction>('forward');
   const prevPathRef = useRef(location.pathname);
   const explicitDirectionRef = useRef<Direction | null>(null);
 
-  // Synchronously calculate direction during render to prevent 1-frame lag/mismatches
-  let currentDirection = directionState;
-  
+  // Synchronously calculate direction during render to avoid 1-frame lag or extra re-render
   if (prevPathRef.current !== location.pathname) {
-    const toPath = location.pathname;
-    
     if (explicitDirectionRef.current) {
-      currentDirection = explicitDirectionRef.current;
+      directionRef.current = explicitDirectionRef.current;
       explicitDirectionRef.current = null;
     } else {
       // If navigation happens without explicit UI interaction (e.g. native swipe-to-back, browser back button)
-      // we disable our JS animation to avoid conflicting with the browser's native snapshot animation
-      currentDirection = 'none';
+      // disable JS animation to avoid conflicting with the browser's native snapshot animation
+      directionRef.current = 'none';
     }
-    
-    setDirectionState(currentDirection);
-    prevPathRef.current = toPath;
-    
-    // Quick scroll restore
+    prevPathRef.current = location.pathname;
+  }
+
+  const currentDirection = directionRef.current;
+
+  useLayoutEffect(() => {
     if (typeof window !== 'undefined') {
       window.scrollTo(0, 0);
     }
-  }
+  }, [location.pathname]);
 
   const navigateTo = useCallback(
     (to: string | number, options?: { isBack?: boolean }) => {
@@ -128,7 +125,7 @@ export const PageTransition: React.FC<{
           key={location.pathname}
           custom={currentDirection}
           variants={pageVariants}
-          initial="initial"
+          initial={currentDirection === 'none' ? false : 'initial'}
           animate="animate"
           exit="exit"
           className="w-full"

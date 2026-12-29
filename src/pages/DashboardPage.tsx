@@ -29,6 +29,21 @@ import iconEducation from '../assets/images/icon_education_1787638410002.webp';
 import iconPrayers from '../assets/images/icon_prayers_1787638430806.webp';
 import iconFasting from '../assets/images/icon_fasting_1787638446589.webp';
 
+// Keep decoded WebP icon bitmaps pinned in memory so native swipe-back never flashes/blinks
+const DASHBOARD_ICON_SRCS = [iconPrayers, iconFasting, iconDuas, iconEducation];
+const preloadedDashboardIcons: HTMLImageElement[] = [];
+if (typeof window !== 'undefined' && typeof Image !== 'undefined') {
+  for (const src of DASHBOARD_ICON_SRCS) {
+    const img = new Image();
+    img.decoding = 'sync';
+    img.src = src;
+    if (typeof img.decode === 'function') {
+      img.decode().catch(() => {});
+    }
+    preloadedDashboardIcons.push(img);
+  }
+}
+
 // Decorative Mosque SVG for subtle watermark
 const MosqueIcon: React.FC<{ className?: string }> = ({ className = 'w-6 h-6' }) => (
   <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
@@ -341,6 +356,9 @@ export const DashboardPage: React.FC = () => {
               <img
                 src={iconPrayers}
                 alt="نمازهای قضا"
+                loading="eager"
+                decoding="sync"
+                fetchPriority="high"
                 className="w-full h-full object-cover"
                 referrerPolicy="no-referrer"
               />
@@ -400,6 +418,9 @@ export const DashboardPage: React.FC = () => {
               <img
                 src={iconFasting}
                 alt="روزه و کفارات"
+                loading="eager"
+                decoding="sync"
+                fetchPriority="high"
                 className="w-full h-full object-cover"
                 referrerPolicy="no-referrer"
               />
@@ -454,6 +475,9 @@ export const DashboardPage: React.FC = () => {
               <img
                 src={iconDuas}
                 alt="ادعیه و زیارات"
+                loading="eager"
+                decoding="sync"
+                fetchPriority="high"
                 className="w-full h-full object-cover"
                 referrerPolicy="no-referrer"
               />
@@ -511,6 +535,9 @@ export const DashboardPage: React.FC = () => {
               <img
                 src={iconEducation}
                 alt="آموزش و احکام"
+                loading="eager"
+                decoding="sync"
+                fetchPriority="high"
                 className="w-full h-full object-cover"
                 referrerPolicy="no-referrer"
               />

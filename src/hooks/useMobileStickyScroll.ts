@@ -42,12 +42,12 @@ export function useMobileStickyScroll() {
 
         // Require a noticeable scroll change (at least 8px) to prevent micro-jitter
         if (diff > 8) {
-          // Scrolling down -> Show floating button / hide top bar
-          setIsVisible(true);
+          // Swiping up (moving down the page) -> Hide floating button / bottom sticky bar
+          setIsVisible(false);
           lastScrollYRef.current = currentScrollY;
         } else if (diff < -8) {
-          // Scrolling up -> Hide floating button / show top bar
-          setIsVisible(false);
+          // Swiping down (moving back toward top) -> Show floating button / bottom sticky bar
+          setIsVisible(true);
           lastScrollYRef.current = currentScrollY;
         }
       });

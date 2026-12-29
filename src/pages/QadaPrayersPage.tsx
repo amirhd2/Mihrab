@@ -51,7 +51,7 @@ export const QadaPrayersPage: React.FC<{
   const [singlePrayerCelebration, setSinglePrayerCelebration] = useState<PrayerType | null>(null);
   const [showAllCompletedModal, setShowAllCompletedModal] = useState(false);
 
-  usePreventBodyScroll(isHistoryOpen);
+  usePreventBodyScroll(isHistoryOpen || isGuideOpen || isResetConfirmOpen || showAllCompletedModal);
 
   // Live Query from Dexie Database
   const qadaPrayers = useLiveQuery(async () => {
@@ -514,7 +514,7 @@ export const QadaPrayersPage: React.FC<{
         <div 
           dir="rtl"
           className={`fixed bottom-4 left-4 right-4 z-40 max-w-lg mx-auto md:hidden transition-all duration-300 ease-in-out font-persian ${
-            isStickyVisible 
+            isStickyVisible && !isHistoryOpen && !isGuideOpen && !isResetConfirmOpen && !showAllCompletedModal
               ? 'translate-y-0 opacity-100 pointer-events-auto' 
               : 'translate-y-28 opacity-0 pointer-events-none'
           }`}

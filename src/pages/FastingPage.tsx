@@ -45,9 +45,12 @@ export const FastingPage: React.FC<{
   const [activeDatePicker, setActiveDatePicker] = useState<'fitriya' | 'kaffarah' | null>(null);
   const [showHistorySheet, setShowHistorySheet] = useState<'qaza' | 'financial' | null>(null);
   const [isHistoryMenuOpen, setIsHistoryMenuOpen] = useState(false);
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [financialFilter, setFinancialFilter] = useState<'all' | 'fitriya' | 'kaffarah_intentional' | 'kaffarah_unintentional'>('all');
 
-  usePreventBodyScroll(showHistorySheet !== null || isHistoryMenuOpen);
+  usePreventBodyScroll(
+    showHistorySheet !== null || isHistoryMenuOpen || activeDatePicker !== null || isConfirmOpen
+  );
 
   // Totals
   const fitriyaTotal = fitriyaPeople * fitriyaAmountPerPerson;
@@ -157,8 +160,6 @@ export const FastingPage: React.FC<{
     addChange('حذف یک تراکنش مالی', 'fasting', 'delete');
   };
 
-  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
-  
   const handleConfirmClear = async () => {
     if (showHistorySheet === 'qaza') {
       await db.qadaFastingHistory.clear();
@@ -561,7 +562,7 @@ export const FastingPage: React.FC<{
         <div 
           dir="rtl"
           className={`fixed bottom-4 left-4 right-4 z-40 max-w-lg mx-auto md:hidden transition-all duration-300 ease-in-out font-persian ${
-            isStickyVisible 
+            isStickyVisible && !isHistoryMenuOpen && showHistorySheet === null && activeDatePicker === null && !isConfirmOpen
               ? 'translate-y-0 opacity-100 pointer-events-auto' 
               : 'translate-y-28 opacity-0 pointer-events-none'
           }`}
@@ -622,79 +623,90 @@ export const FastingPage: React.FC<{
       />
       
       {/* HISTORY MENU SHEET */}
-      <AnimatePresence>
-        {isHistoryMenuOpen && (
-          <div className="fixed inset-0 z-50 flex items-end justify-center">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setIsHistoryMenuOpen(false)}
-              className="absolute inset-0 bg-black/40 backdrop-blur-xs"
-            />
-            <motion.div
-              initial={{ y: '100%' }}
-              animate={{ y: 0 }}
-              exit={{ y: '100%' }}
-              transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-              drag="y"
-              dragConstraints={{ top: 0 }}
-              dragElastic={0.1}
-              onDragEnd={(_, info) => {
-                if (info.offset.y > 100 || info.velocity.y > 200) {
-                  setIsHistoryMenuOpen(false);
-                }
-              }}
-              className="relative w-full max-w-md bg-surface-bg border border-neutral-200/80 dark:border-neutral-800/80 rounded-t-[32px] overflow-hidden shadow-2xl safe-area-bottom z-10 flex flex-col"
+      <Portal>
+        <AnimatePresence>
+          {isHistoryMenuOpen && (
+            <div
+              dir="rtl"
+              data-no-pull-refresh="true"
+              className="fixed inset-0 z-50 flex items-end justify-center font-persian"
             >
-              <div className="w-full flex justify-center py-3">
-                <div className="w-12 h-1.5 rounded-full bg-neutral-300 dark:bg-neutral-700" />
-              </div>
-              
-              <div className="px-5 pb-8">
-                <h3 className="text-lg font-extrabold text-primary-theme mb-4">تاریخچه</h3>
-                
-                <div className="flex flex-col gap-3">
-                  <button
-                    onClick={() => {
-                      setIsHistoryMenuOpen(false);
-                      setShowHistorySheet('qaza');
-                    }}
-                    className="flex items-center justify-between p-4 rounded-2xl bg-surface-elevated hover:bg-surface-elevated/80 border border-neutral-200/60 dark:border-neutral-800/60 active:scale-[0.98] transition-all"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-orange-500/10 text-orange-600 dark:text-orange-400 flex items-center justify-center">
-                        <Check className="w-5 h-5" />
-                      </div>
-                      <span className="font-bold text-sm text-primary-theme">ثبت روزه‌ها</span>
-                    </div>
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      setIsHistoryMenuOpen(false);
-                      setShowHistorySheet('financial');
-                    }}
-                    className="flex items-center justify-between p-4 rounded-2xl bg-surface-elevated hover:bg-surface-elevated/80 border border-neutral-200/60 dark:border-neutral-800/60 active:scale-[0.98] transition-all"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-orange-500/10 text-orange-600 dark:text-orange-400 flex items-center justify-center">
-                        <Wheat className="w-5 h-5" />
-                      </div>
-                      <span className="font-bold text-sm text-primary-theme">فطریه و کفاره</span>
-                    </div>
-                  </button>
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setIsHistoryMenuOpen(false)}
+                className="absolute inset-0 bg-black/40 backdrop-blur-xs"
+              />
+              <motion.div
+                initial={{ y: '100%' }}
+                animate={{ y: 0 }}
+                exit={{ y: '100%' }}
+                transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+                drag="y"
+                dragConstraints={{ top: 0 }}
+                dragElastic={0.1}
+                onDragEnd={(_, info) => {
+                  if (info.offset.y > 100 || info.velocity.y > 200) {
+                    setIsHistoryMenuOpen(false);
+                  }
+                }}
+                className="relative w-full max-w-md bg-surface-bg border border-neutral-200/80 dark:border-neutral-800/80 rounded-t-[32px] overflow-hidden shadow-2xl safe-area-bottom z-10 flex flex-col"
+              >
+                <div className="w-full flex justify-center py-3">
+                  <div className="w-12 h-1.5 rounded-full bg-neutral-300 dark:bg-neutral-700" />
                 </div>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+                
+                <div className="px-5 pb-8">
+                  <h3 className="text-lg font-extrabold text-primary-theme mb-4">تاریخچه</h3>
+                  
+                  <div className="flex flex-col gap-3">
+                    <button
+                      onClick={() => {
+                        setIsHistoryMenuOpen(false);
+                        setShowHistorySheet('qaza');
+                      }}
+                      className="flex items-center justify-between p-4 rounded-2xl bg-surface-elevated hover:bg-surface-elevated/80 border border-neutral-200/60 dark:border-neutral-800/60 active:scale-[0.98] transition-all"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-orange-500/10 text-orange-600 dark:text-orange-400 flex items-center justify-center">
+                          <Check className="w-5 h-5" />
+                        </div>
+                        <span className="font-bold text-sm text-primary-theme">ثبت روزه‌ها</span>
+                      </div>
+                    </button>
+
+                    <button
+                      onClick={() => {
+                        setIsHistoryMenuOpen(false);
+                        setShowHistorySheet('financial');
+                      }}
+                      className="flex items-center justify-between p-4 rounded-2xl bg-surface-elevated hover:bg-surface-elevated/80 border border-neutral-200/60 dark:border-neutral-800/60 active:scale-[0.98] transition-all"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-orange-500/10 text-orange-600 dark:text-orange-400 flex items-center justify-center">
+                          <Wheat className="w-5 h-5" />
+                        </div>
+                        <span className="font-bold text-sm text-primary-theme">فطریه و کفاره</span>
+                      </div>
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            </div>
+          )}
+        </AnimatePresence>
+      </Portal>
 
       {/* History Sheet */}
-      <AnimatePresence>
-        {showHistorySheet !== null && (
-          <div className="fixed inset-0 z-50 flex items-end justify-center">
+      <Portal>
+        <AnimatePresence>
+          {showHistorySheet !== null && (
+            <div
+              dir="rtl"
+              data-no-pull-refresh="true"
+              className="fixed inset-0 z-50 flex items-end justify-center font-persian"
+            >
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -773,7 +785,7 @@ export const FastingPage: React.FC<{
                 </div>
               )}
 
-              <div className="flex-1 overflow-y-auto no-scrollbar pb-6 space-y-2">
+              <div className="flex-1 overflow-y-auto no-scrollbar pb-6 space-y-2 overscroll-contain">
                 {showHistorySheet === 'qaza' ? (
                   qazaHistory?.length === 0 ? (
                     <div className="py-12 text-center text-secondary-theme">
@@ -890,9 +902,11 @@ export const FastingPage: React.FC<{
           </div>
         )}
       </AnimatePresence>
+      </Portal>
+      <Portal>
       <AnimatePresence>
         {isConfirmOpen && (
-          <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+          <div dir="rtl" data-no-pull-refresh="true" className="fixed inset-0 z-[60] flex items-center justify-center p-4 font-persian">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -943,6 +957,7 @@ export const FastingPage: React.FC<{
           </div>
         )}
       </AnimatePresence>
+      </Portal>
     </div>
   );
 };
